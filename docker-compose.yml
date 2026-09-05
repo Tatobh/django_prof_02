@@ -1,0 +1,39 @@
+services:
+  web:
+    build: .
+    command: python3 /code/manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/code
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - POSTGRES_HOST=db
+      - POSTGRES_NAME=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_PORT=5432
+    networks:
+      - app-network  # ← Tambahkan ini
+
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    networks:
+      - app-network  # ← Tambahkan ini
+    ports:
+      - "5432:5432"  # Optional, untuk akses dari host
+
+volumes:
+  postgres_data:
+
+networks:
+  app-network:  # ← Definisikan network
+    driver: bridge
